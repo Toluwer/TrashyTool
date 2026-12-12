@@ -273,12 +273,12 @@ kbd{padding:2px 5px;border:1px solid var(--line);border-radius:5px;font-size:11p
 :root{--shell-header:0px;--shell-mobile-nav:64px}
 #workspaceSidebar.workspace-sidebar{display:none}
 .workspace{inset:env(safe-area-inset-top,0px) 0 calc(var(--shell-mobile-nav) + env(safe-area-inset-bottom,0px))}
-body>.workspace-nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));height:calc(var(--shell-mobile-nav) + env(safe-area-inset-bottom,0px));gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);z-index:40;overflow:visible}
+body>.workspace-nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:calc(var(--shell-mobile-nav) + env(safe-area-inset-bottom,0px));gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);z-index:40;overflow:visible}
 body>.workspace-nav .nav-group{display:contents}
 body>.workspace-nav .nav-label{display:none}
 body>.workspace-nav .nav-item[data-ui-button]{width:100%;min-width:0;height:44px;min-height:44px;padding:3px}
 }
-@media(max-width:420px){:root{--shell-mobile-nav:98px}body>.workspace-nav{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:40px;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}body>.workspace-nav .nav-item[data-ui-button]{height:40px;min-height:40px}}
+@media(max-width:420px){:root{--shell-mobile-nav:98px}body>.workspace-nav{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:40px;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}body>.workspace-nav .nav-item[data-ui-button]{height:40px;min-height:40px}}
 
 /* Engine layout, state and rendering hooks. Presentation is owned by the Oranges interface. */
 
@@ -2341,7 +2341,6 @@ progress[data-ui-progress]:indeterminate::-moz-progress-bar {
       <div class="home-prompt-actions"><button class="primary-button home-prompt-submit" type="submit" aria-label="Continue to AI">Continue</button></div>
     </form>
     <nav class="home-directory" aria-label="Workspaces"><div class="home-apps" id="toolGrid"></div></nav>
-    <div id="gustFallback" class="home-notice" style="display:none"><span>Open the browser in a new window.</span> <a id="gustFallbackLink" href="#" target="_blank" rel="noopener">Open browser</a></div>
     <div id="startStats" hidden></div>
   </div>
 </section>
@@ -2660,6 +2659,7 @@ progress[data-ui-progress]:indeterminate::-moz-progress-bar {
 
 
 
+
   </main>
 <!-- oranges-controls:start -->
 <script>
@@ -2737,11 +2737,7 @@ progress[data-ui-progress]:indeterminate::-moz-progress-bar {
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49M19.07 4.93a10 10 0 010 14.14M4.93 19.07a10 10 0 010-14.14"/></svg>
       <span class="dk-lab">Chat</span>
     </button>
-    <button class="dock-item" id="choiceGust" type="button" title="Browse the web">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      <span class="dk-lab">Browse</span>
-    </button>
-  </nav>
+    </nav>
 
 <!-- workspace-engines:start -->
 <script>
@@ -6768,44 +6764,6 @@ listSearch.addEventListener("input", applyListFilter);
     if (name !== "beam" && window.lbHide) window.lbHide();
   }
 
-/* v65: GUST browser tile. Opens the Nautilus Labs single file browser from
-   the repository in a popup. The popup is a small shell built here as a blob
-   URL; it fetches GUST.html through the three routes (raw, cdn, pages) and
-   renders it with an iframe srcdoc, with byte progress and an honest all
-   routes failed screen. GUST itself is never modified, so its AGPLv3
-   notices travel inside the file untouched. */
-
-  var GUST_ROUTES = [
-    "https://raw.githubusercontent.com/Toluwer/web-tools/main/GUST.html",
-    "https://Toluwer.github.io/web-tools/GUST.html",
-    "https://cdn.jsdelivr.net/gh/Toluwer/web-tools@main/GUST.html"
-  ];
-
-  function gustShellHtml(routes) {
-    return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<meta name=\"theme-color\" content=\"#F5EFE4\">\n<title>Webtool browser<\/title>\n<style>\n*{box-sizing:border-box;margin:0;padding:0}\nhtml,body{height:100%;color-scheme:light}\nbody{background:#F5EFE4;color:#362D24;font:14px/1.5 \"DM Sans\",system-ui,sans-serif;overflow:hidden}\n#wrap,#fail{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#F5EFE4;text-align:center}\n#ttl{font-size:26px;font-weight:600;letter-spacing:-.5px}\n#sub,#fail span{font-size:13px;color:#675848;max-width:420px}\n#sub b{color:#362D24;font-weight:500}\n#bar{width:240px;max-width:80vw;height:4px;background:#EAE1D3;border-radius:8px;overflow:hidden}\n#fill{height:100%;width:0;background:#A84F20;border-radius:8px;transition:width .2s}\n#cred,#cred a{font-size:12px;color:#675848}\n#fail{display:none}\n#fail>div{width:min(420px,100%);padding:24px;background:#FBF6ED;border:1px solid #DED5C7;border-radius:16px}\n#fail b{display:block;font-size:20px;font-weight:600;margin-bottom:10px}\n#retry{font:inherit;font-weight:500;padding:8px 16px;background:#A84F20;color:#FFF7EC;border:0;border-radius:8px;cursor:pointer;margin-top:12px}\n#retry:hover{background:#96441B}#retry:focus-visible,a:focus-visible{outline:2px solid #A84F20;outline-offset:2px}\n#frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F5EFE4;display:none}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}\n\n<\/style>\n<\/head>\n<body>\n<div id=\"wrap\">\n  <div id=\"ttl\">Opening the browser<\/div>\n  <div id=\"bar\"><div id=\"fill\"><\/div><\/div>\n  <div id=\"sub\">loading GUST from <b id=\"route\">&hellip;<\/b><br><span id=\"bytes\"><\/span><\/div>\n  <div id=\"cred\">GUST by <a href=\"https://github.com/nautilus-os/GUST\" target=\"_blank\" rel=\"noopener\">Nautilus Labs<\/a><\/div>\n<\/div>\n<div id=\"fail\">\n  <b>All routes failed<\/b>\n  <span id=\"failnote\">every host unreachable<\/span>\n  <button id=\"retry\" type=\"button\">Try again<\/button>\n<\/div>\n<iframe id=\"frame\" title=\"browser\" referrerpolicy=\"no-referrer\" allow=\"fullscreen; autoplay; clipboard-read; clipboard-write; encrypted-media; display-capture; downloads\"><\/iframe>\n<script>\n(function () {\n  \"use strict\";\n  var ROUTES = /*__ROUTES__*/[];\n  var EST = 3984952;\n  var wrap = document.getElementById(\"wrap\");\n  var fill = document.getElementById(\"fill\");\n  var routeEl = document.getElementById(\"route\");\n  var bytesEl = document.getElementById(\"bytes\");\n  var failEl = document.getElementById(\"fail\");\n  var frame = document.getElementById(\"frame\");\n  var retry = document.getElementById(\"retry\");\n  var run = 0;\n\n  function bust(u) { return u + (u.indexOf(\"?\") < 0 ? \"?\" : \"&\") + \"v=\" + run; }\n  function fmt(n) {\n    if (n >= 1048576) return (n / 1048576).toFixed(1) + \" MB\";\n    if (n >= 1024) return (n / 1024).toFixed(0) + \" KB\";\n    return n + \" B\";\n  }\n\n  function fetchGust(url, ms) {\n    return new Promise(function (resolve, reject) {\n      var ctl = new AbortController();\n      var timer = setTimeout(function () { ctl.abort(); }, ms);\n      fetch(url, { signal: ctl.signal, cache: \"no-store\" })\n        .then(function (r) {\n          if (!r.ok) throw new Error(\"HTTP \" + r.status);\n          var total = parseInt(r.headers.get(\"content-length\") || \"0\", 10) || 0;\n          var got = 0;\n          var chunks = [];\n          var reader = r.body.getReader();\n          function pump() {\n            return reader.read().then(function (x) {\n              if (x.done) return;\n              got += x.value.length;\n              chunks.push(x.value);\n              fill.style.width = (total ? Math.min(100, got / total * 100) : Math.min(95, got / EST * 100)).toFixed(1) + \"%\";\n              bytesEl.textContent = fmt(got) + (total ? \" of \" + fmt(total) : \"\");\n              return pump();\n            });\n          }\n          return pump().then(function () {\n            var size = 0, i;\n            for (i = 0; i < chunks.length; i++) size += chunks[i].length;\n            var all = new Uint8Array(size), at = 0;\n            for (i = 0; i < chunks.length; i++) { all.set(chunks[i], at); at += chunks[i].length; }\n            var txt = new TextDecoder(\"utf-8\").decode(all);\n            if (txt.length < 500000 || txt.toLowerCase().indexOf(\"<!doctype html\") !== 0) throw new Error(\"bad payload\");\n            clearTimeout(timer);\n            resolve(txt);\n          });\n        })\n        .catch(function (e) { clearTimeout(timer); reject(e); });\n    });\n  }\n\n  function ladder() {\n    run = Date.now();\n    wrap.style.display = \"flex\";\n    failEl.style.display = \"none\";\n    frame.style.display = \"none\";\n    frame.removeAttribute(\"srcdoc\");\n    var names = [\"raw\", \"pages\", \"cdn\"];\n    var i = 0;\n    (function step() {\n      if (i >= ROUTES.length) {\n        wrap.style.display = \"none\";\n        failEl.style.display = \"flex\";\n        return;\n      }\n      var u = ROUTES[i];\n      routeEl.textContent = names[i] || u;\n      bytesEl.textContent = \"\";\n      fill.style.width = \"0\";\n      fetchGust(bust(u), 45000).then(function (txt) {\n        frame.srcdoc = txt;\n        frame.style.display = \"block\";\n        wrap.style.display = \"none\";\n      })[\"catch\"](function (e) {\n        bytesEl.textContent = (names[i] || \"\") + \" failed (\" + e.message + \")\";\n        i++;\n        step();\n      });\n    })();\n  }\n\n  retry.addEventListener(\"click\", ladder);\n  ladder();\n})();\n<\/script>\n<\/body>\n<\/html>\n".replace("/*__ROUTES__*/[]", JSON.stringify(routes));
-  }
-
-  function gustOpen() {
-    var routes = (window.__GUST_TEST_ROUTES && window.__GUST_TEST_ROUTES.length)
-      ? window.__GUST_TEST_ROUTES.slice(0)
-      : GUST_ROUTES.slice(0);
-    var blobUrl = "";
-    try {
-      blobUrl = URL.createObjectURL(new Blob([gustShellHtml(routes)], { type: "text/html" }));
-    } catch (e) { blobUrl = ""; }
-    var w = null;
-    if (blobUrl) {
-      try { w = window.open(blobUrl, "_blank"); } catch (e) { w = null; }
-    }
-    var fb = $("gustFallback");
-    if (w) {
-      fb.style.display = "none";
-    } else {
-      $("gustFallbackLink").href = blobUrl || routes[2];
-      fb.style.display = "";
-    }
-  }
-
   function initStart() {
     $("choiceHome").addEventListener("click", function () { showView("start"); });
     $("choiceChecker").addEventListener("click", function () { showView("checker"); });
@@ -6817,7 +6775,6 @@ listSearch.addEventListener("input", applyListFilter);
     $("choiceBrook").addEventListener("click", function () { showView("brook"); });
     $("brookHome").addEventListener("click", function () { showView("start"); });
     $("choiceBeam").addEventListener("click", function () { showView("beam"); });
-    $("choiceGust").addEventListener("click", gustOpen);
     $("beamHome").addEventListener("click", function () { showView("start"); });
     renderStartStats();
   }
@@ -17673,7 +17630,6 @@ var RELAY_TTL_MS = (window.__LB_RELAY_TTL_MS || 240000); /* v74.3: a silent rela
     ['beam','choiceBeam','Chat','message-circle','Open conversations'],
     ['brook','choiceBrook','Brookwood','school','School information'],
     ['movies','choiceMovies','Movies & series','film','Browse the library'],
-    ['browser','choiceGust','Browser','globe','Open the browser'],
     ['checker','choiceChecker','Link checker','list-checks','Review results'],
     ['test','choiceTest','Link tester','link','Check an address']
   ];
@@ -17687,7 +17643,7 @@ var RELAY_TTL_MS = (window.__LB_RELAY_TTL_MS || 240000); /* v74.3: a silent rela
   const previousDock=by('dock');
   const nav=node('nav','dock workspace-nav');nav.id='dock';nav.setAttribute('aria-label','Workspaces');
   previousDock.replaceWith(nav);
-  const groups=[routes.slice(0,1),routes.slice(1,4),routes.slice(4,7),routes.slice(7)];
+  const groups=[routes.slice(0,1),routes.slice(1,4),routes.slice(4,6),routes.slice(6)];
   for(const group of groups){
     const section=node('div','nav-group');
     for(const [route,id,label,glyph] of group){
