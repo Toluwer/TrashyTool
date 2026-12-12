@@ -17,7 +17,7 @@
   function field(old){
     if(!old||old.hasAttribute('data-ui-field'))return;
     const props={label:label(old),placeholder:old.placeholder||'',value:old.value,disabled:old.disabled,readOnly:old.readOnly,required:old.required,name:old.name||''};
-    if(old instanceof HTMLTextAreaElement)replace(old,ui.createTextarea({...props,rows:old.rows,resize:'none'}));
+    if(old instanceof HTMLTextAreaElement)replace(old,ui.createTextarea({...props,rows:old.rows,resize:old.id==='testInput'?'vertical':'none'}));
     else if(old instanceof HTMLInputElement&&['text','search','email','password','tel','url','number'].includes(old.type))replace(old,ui.createInput({...props,type:old.type}));
   }
   function button(old){
@@ -37,9 +37,50 @@
     if(old.tagName==='SECTION')el.setAttribute('role','region');
     handles.push(handle);old.replaceWith(el);
   }
-  document.querySelectorAll('.tester-input-panel,.chat-login').forEach(surface);
+  function mountTester(){
+    const page=document.getElementById('testView');
+    const select=selector=>page.querySelector(selector);
+    function mount(old,handle,moveChildren=true){
+      const el=handle.element;
+      for(const a of old.attributes){
+        if(a.name!=='style')el.setAttribute(a.name,a.value);
+      }
+      if(old.style.display==='none')el.style.display='none';
+      if(moveChildren)while(old.firstChild)el.append(old.firstChild);
+      old.replaceWith(el);
+      handles.push(handle);
+      return handle;
+    }
+    const content=mount(select('.tester-workspace'),ui.createContainer({maxWidth:620,padding:16}));
+    content.setResponsive([{minWidth:641,layout:{padding:24}},{minWidth:851,layout:{maxWidth:1000,paddingTop:32,paddingBottom:32}}]);
+    const layout=mount(select('.tester-layout'),ui.createGrid({columns:1,gap:16,align:'start'}));
+    layout.setResponsive([{minWidth:851,layout:{columns:2,gap:24}}]);
+    for(const selector of ['.tester-input-panel','.tester-results-panel']){
+      const panel=mount(select(selector),ui.createSurface({density:'regular'}));
+      panel.element.setAttribute('role','region');
+      panel.setLayout({display:'flex',flexDirection:'column',gap:12,minWidth:0});
+    }
+    const label=select('.tester-field-label');
+    const labelText=ui.createText({text:label.textContent,variant:'label'});
+    label.replaceChildren(labelText.element);
+    handles.push(labelText);
+    mount(select('.tester-input-footer'),ui.createStack({direction:'horizontal',gap:8,align:'center',justify:'end',wrap:true}));
+    mount(select('#testSub'),ui.createText({variant:'caption',tone:'secondary'}),false).setLayout({grow:1});
+    const heading=select('#testerResultsTitle');
+    const title=mount(heading,ui.createText({as:'h2',text:heading.textContent,variant:'heading'}),false);
+    title.element.parentElement.replaceWith(title.element);
+    const empty=mount(select('#testerEmpty'),ui.createEmptyState({title:'No results yet',icon:null}),false);
+    empty.setLayout({minHeight:90,justifyContent:'center'});
+    empty.setResponsive([{minWidth:641,layout:{minHeight:160}}]);
+    mount(select('#testErr'),ui.createText({as:'p',tone:'danger'}),false);
+    mount(select('#testProg'),ui.createText({as:'p',tone:'secondary',variant:'caption'}),false);
+    handles.find(handle=>handle.element.id==='testInput')?.setLayout({width:'100%',minHeight:132});
+    handles.find(handle=>handle.element.id==='testBtn')?.setLayout({minWidth:72});
+  }
+  document.querySelectorAll('.chat-login').forEach(surface);
   fields.forEach(id=>field(document.getElementById(id)));
   buttons.forEach(id=>button(document.getElementById(id)));
   document.querySelectorAll('#brookTabs button,.mv-tabs button').forEach(button);
+  mountTester();
   window.WTOrangesControls={handles,field,button};
 })();

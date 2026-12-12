@@ -10,7 +10,7 @@ const loading=read('ui/loading.css');
 const cleanOranges=html=>html.replace(/<!-- oranges-(preview|controls|dynamic|browser|interface):start -->[\s\S]*?<!-- oranges-\1:end -->\s*/g,'').replace(/<style id="oranges-preview-style">[\s\S]*?<\/style>\s*/g,'');
 let html=cleanOranges(read('WebTool.html'));
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
-const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/content-preview.css')+'\n'+read('ui/home.css')+'\n'+read('ui/navigation.css')+'\n'+read('ui/chat.css')+'\n'+read('ui/checker.css')+'\n'+read('ui/brookwood.css')+'\n'+read('ui/tester.css')+'\n</style>';
+const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/content-preview.css')+'\n'+read('ui/home.css')+'\n'+read('ui/navigation.css')+'\n'+read('ui/chat.css')+'\n'+read('ui/checker.css')+'\n'+read('ui/brookwood.css')+'\n</style>';
 html=html.replace(/<style(?: id="webtool-design")?>[\s\S]*?<\/style>/,style);
 html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#F5EFE4">');
 html=html.replace('<title>·</title>','<title>Webtool</title>');

@@ -34,13 +34,6 @@ button[data-ui-button]:disabled{color:#8D8073;background:var(--control-bg)}
 #container .item{padding:10px 8px;border-bottom:1px solid var(--line);border-radius:0}
 #container .item:hover{background:var(--control-hover);border-radius:8px}
 #container .group-head{padding:18px 4px 6px}
-#testView .tester-layout{display:grid}
-#testView .tester-input-panel,#testView .tester-results-panel{width:auto;min-width:0}
-#testView .t-input[data-ui-field]{min-height:132px;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px}
-#testView .tester-clear[data-ui-button]{color:var(--ink-soft)}
-#testView .t-btn[data-ui-button]{min-width:72px}
-#testView .tester-panel-heading{padding-bottom:12px;border-bottom:1px solid var(--line);margin:0}
-#testView .tester-empty{min-height:160px;align-items:center;text-align:center;padding:8px}
 #moviesView .library-content{display:flex;flex-direction:column;width:min(100%,1220px);margin-inline:auto;padding:0 28px;min-width:0;min-height:0}
 .library-toolbar{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap;flex:none;min-width:0;padding:14px 0;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0}
 .library-toolbar .games-head{padding:0;flex:1;max-width:460px;min-width:160px}
@@ -162,8 +155,6 @@ body[data-view=ai] .ai-workspace>.ai-history{display:none}
 @media(max-width:640px){
 #container .checker-controls{grid-template-columns:1fr}
 #container .checker-results{padding:12px}
-#testView .tester-layout{grid-template-columns:1fr}
-#testView .tester-empty{min-height:90px}
 #moviesView .library-content{padding:0 14px}
 .library-content .mv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .library-content .g-body{padding:16px 0 24px}
