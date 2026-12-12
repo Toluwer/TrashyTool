@@ -14,7 +14,6 @@
     ['beam','choiceBeam','Chat','message-circle','Open conversations'],
     ['brook','choiceBrook','Brookwood','school','School information'],
     ['movies','choiceMovies','Movies & series','film','Browse the library'],
-    ['browser','choiceGust','Browser','globe','Open the browser'],
     ['checker','choiceChecker','Link checker','list-checks','Review results'],
     ['test','choiceTest','Link tester','link','Check an address']
   ];
@@ -28,7 +27,7 @@
   const previousDock=by('dock');
   const nav=node('nav','dock workspace-nav');nav.id='dock';nav.setAttribute('aria-label','Workspaces');
   previousDock.replaceWith(nav);
-  const groups=[routes.slice(0,1),routes.slice(1,4),routes.slice(4,7),routes.slice(7)];
+  const groups=[routes.slice(0,1),routes.slice(1,4),routes.slice(4,6),routes.slice(6)];
   for(const group of groups){
     const section=node('div','nav-group');
     for(const [route,id,label,glyph] of group){

@@ -12,9 +12,7 @@ The presentation layer is authored here and embedded into the standalone HTML fi
 - `word-entry.mjs`, `presentation.js`, `media.js`, and `office-schema.js`: Word generation, slide authoring, image retrieval, and the AI tool contracts.
 - `pagination.js` and `office-editor.js`: natural document pagination and generated-file source editors.
 - `weather.js`, `weather.css`, and `weather/`: photographic forecasts, bundled weather imagery, and photo credits.
-- `browser.css`: default browser chrome, new tab, settings, panels, and dialogs. Explicitly selected optional GUST skins remain available.
-- `loading.css`: browser loader and main loader loading/error states.
-- `browser-loader.html`: source for the browser launch window, embedded into `WebTool.html`.
+- `loading.css`: main loader loading/error states.
 
 Run `npm ci --ignore-scripts` once, then `npm run build` after editing these files. The script replaces the embedded presentation and is idempotent. Commit the sources and generated HTML together. Run `npm run vendor:office` only when refreshing the pinned vendor bundles; it regenerates their notices too.
 
@@ -33,12 +31,6 @@ Previews use sandboxed frames without script execution. Active DOCX HTML chunks 
 ## Weather
 
 AI weather now uses Open-Meteo data with location-local timestamps, a 24-hour strip, ten-day forecast, current metrics, unit preferences, and optional motion. Missing readings stay unavailable instead of becoming zero. Backgrounds are bundled raster photographs, not SVG scenes, and do not require runtime image requests. Attribution and source pages appear in the card and `weather/credits.json`; the Unsplash license is linked there. Reduced-motion preferences stop animation.
-
-## Wisp pool
-
-`data/wisps.json` records 57 distinct hostnames that passed the recorded audit, including 50 additions to the previous pool. Each entry has its documented source, audit time, and latency. Verification requires a real Wisp TCP tunnel and a certificate-validated HTTPS 200 response from example.com; a WebSocket upgrade alone does not pass. Public endpoints can subsequently change or become unavailable.
-
-Run `npm run audit:wisps` to write a fresh audit to ignored `artifacts/wisp-https-audit.json`. Optional `scripts/discover-wisps.cjs` collects publicly documented candidates through authenticated GitHub CLI search and checks HTTP transport. Review and verify candidates before updating the tracked pool. Runtime benchmarking uses four workers and runs in the background so the new tab is usable immediately.
 
 ## Design values
 
@@ -67,9 +59,9 @@ npm run test:ui
 
 `WEBTOOL_URL` changes the server URL. `UI_OUTPUT` changes the screenshot/download directory (default `artifacts/ui`, ignored by Git).
 
-The checks navigate main workspaces at desktop, tablet, and mobile widths, exercise the home launcher and AI settings, and check overflow and script errors. Controlled fixtures verify populated screens, downloads, advanced DOCX/PPTX, atomic edits, revision rollback, source editing, rapid preview changes, photographic weather, workspace removal and mobile layouts. A 27-slide export checks the removed slide ceiling. Browser checks cover its new tab and settings. These regression fixtures never contact the AI provider or create chat accounts/messages. Live provider, weather checks are separate from deterministic regression checks. Authenticated chat and movie playback are not asserted.
+The checks navigate main workspaces at desktop, tablet, and mobile widths, exercise the home launcher and AI settings, and check overflow and script errors. Controlled fixtures verify populated screens, downloads, advanced DOCX/PPTX, atomic edits, revision rollback, source editing, rapid preview changes, photographic weather, workspace removal and mobile layouts. A 27-slide export checks the removed slide ceiling. These regression fixtures never contact the AI provider or create chat accounts/messages. Live provider, weather checks are separate from deterministic regression checks. Authenticated chat and movie playback are not asserted.
 
-`GUST.html` remains an AGPLv3 derivative with its upstream notices and `LICENSE-GUST.txt` retained. Office engine licenses are retained in `vendor/THIRD_PARTY_NOTICES.md` and the adjacent license files.
+Office engine licenses are retained in `vendor/THIRD_PARTY_NOTICES.md` and the adjacent license files.
 
 ## Native Office projects and review
 

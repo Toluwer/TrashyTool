@@ -8,9 +8,7 @@ for(const [name,from,to] of [['jszip','dist/jszip.min.js','jszip.min.js'],['docx
 const result=await build({absWorkingDir:root,entryPoints:['ui/slides-entry.mjs'],bundle:true,platform:'browser',format:'iife',globalName:'WTSlideEngine',target:'es2022',minify:true,metafile:true,outfile:'ui/vendor/slides.min.js',legalComments:'inline'});
 const word=await build({absWorkingDir:root,entryPoints:['ui/word-entry.mjs'],bundle:true,platform:'browser',format:'iife',globalName:'WTWordEngine',target:'es2022',minify:true,metafile:true,outfile:'ui/vendor/word.min.js',legalComments:'inline'});
 const reader=await build({absWorkingDir:root,entryPoints:['ui/reader-entry.mjs'],bundle:true,platform:'browser',format:'iife',globalName:'WTReadability',target:'es2022',minify:true,metafile:true,outfile:'ui/vendor/readability.min.js',legalComments:'inline'});
-const gust=fs.readFileSync(path.join(root,'GUST.html'),'utf8'),start=gust.indexOf('const libcurl = (function()'),end=gust.indexOf('</script>',start);
-if(start<0||end<0)throw Error('The existing browser transport could not be located.');
-fs.writeFileSync(path.join(vendor,'reader-transport.html'),'<!doctype html><meta charset="utf-8"><title>Research transport</title>\n<!-- libcurl.js: Copyright (C) 2024 ading2210. GNU LGPL v3. Source: https://github.com/ading2210/libcurl.js -->\n<script>\n'+gust.slice(start,end).replace(/[ \t]+$/gm,'')+'\n'+fs.readFileSync(path.join(root,'ui/reader-frame.js'),'utf8')+'\n</script>');
+// The standalone source-reading transport is vendored independently.
 const packages=new Set(['jszip','docx-preview','pptxgenjs','docx','@mozilla/readability','html2canvas']);
 for(const input of [...Object.keys(result.metafile.inputs),...Object.keys(word.metafile.inputs),...Object.keys(reader.metafile.inputs)]){const match=input.match(/node_modules\/((?:@[^/]+\/)?[^/]+)/);if(match)packages.add(match[1]);}
 function collectDependencies(name){const pkg=JSON.parse(fs.readFileSync(path.join(root,'node_modules',name,'package.json'),'utf8'));for(const dep of Object.keys(pkg.dependencies||{})){if(packages.has(dep))continue;packages.add(dep);collectDependencies(dep);}}

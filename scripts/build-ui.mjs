@@ -105,29 +105,10 @@ const end=html.lastIndexOf('</html>');
 html=html.slice(0,end).trimEnd()+'\n\n'+shell+'\n</body>\n</html>\n';
 html=html.replace('["input", "focus", "click", "scroll", "cut", "paste"].forEach','["input", "focus", "click", "scroll", "cut", "paste", "cm:sync"].forEach');
 html=html.replace(/((aiIn|V\.msg)\.value = "";)(?! \2\.dispatchEvent)/g,(_,assignment,input)=>assignment+' '+input+'.dispatchEvent(new Event("cm:sync"));');
-let browserLoader=read('ui/browser-loader.html').replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n</style>').replace('<title>&middot;</title>','<title>Webtool browser</title>').replace('content="#F5EFE4"','content="#F5EFE4"').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
-write('ui/browser-loader.html',browserLoader);
-// Escape literal script end tags because this HTML is carried inside a script.
-const loaderLiteral=JSON.stringify(browserLoader).replace(/<\//g,'<\\/');
-html=html.replace(/(function gustShellHtml\(routes\)\s*\{\s*return )("(?:[^"\\]|\\.)*")(?=\.replace)/,(_,prefix)=>prefix+loaderLiteral);
+html=html.replace(/<button\b[^>]*\bid="choiceGust"[^>]*>[\s\S]*?<\/button>\s*/g,'');
+html=html.replace(/\/\* v65: GUST browser tile\.[\s\S]*?(?=  function initStart\(\) \{)/,'');
+html=html.replace(/^[ \t]*\$\("choiceGust"\)\.addEventListener\("click", gustOpen\);\r?\n/gm,'');
 write('WebTool.html',html);
-let browser=cleanOranges(read('GUST.html'));
-// Declare encoding before the vendored parser's Unicode tables, including when
-// a static host omits the HTTP charset header.
-browser=browser.replace(/<head>\s*(?=<meta name="viewport")/g,'<head>\n<meta charset="UTF-8">\n');
-browser=browser.replace(/<head>\s*(?:<meta charset="UTF-8">\s*)?/,'<head>\n<meta charset="UTF-8">\n');
-browser=browser.replace(/<style(?: id="webtool-browser-design")?>[\s\S]*?<\/style>/,'<style id="webtool-browser-design">\n'+read('ui/browser.css')+'\n</style>');
-if(!browser.includes('class="browser-intro"')) {
-  const begin=browser.indexOf('<div class="nt-brand"');
-  const end=browser.indexOf('<div class="nt-search">',begin);
-  if(begin<0||end<0)throw Error('Browser start page anchors missing');
-  browser=browser.slice(0,begin)+'<div class="nt-brand">Browse the web</div><p class="browser-intro">A new tab. Wherever you want to go.</p>\n'+browser.slice(end);
-  browser=browser.replace(/id="gustCredit"\s+style="[^"]*"/,'id="gustCredit" style="position:absolute;bottom:22px;right:24px;z-index:4;color:var(--tx3);font:10px var(--ui);display:flex;gap:5px;align-items:center;pointer-events:none;"');
-}
-browser=browser.replace('style="position:relative; height:100%; display:flex; flex-direction:row;"','class="browser-settings-layout"');
-browser=browser.replace('style="width:200px; min-width:200px; height:100%; background:rgba(13,15,18,0.7); border-right:1px solid var(--bd); display:flex; flex-direction:column; padding:24px 0; backdrop-filter:blur(8px); overflow:hidden; min-height:0;"','class="browser-settings-sidebar"');
-browser=browser.replace('style="flex:1; overflow-y:auto; padding:40px 48px; display:flex; flex-direction:column; gap:32px;"','class="browser-settings-content"');
-write('GUST.html',browser);
 let loader=read('loader.html');
 loader=loader.replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n#frame{display:block;visibility:hidden;background:#F5EFE4}#frame[data-ready]{visibility:visible}\nhtml,body{background:#F5EFE4}\n</style>').replace('<title>·</title>','<title>Webtool</title>').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
 loader=loader.replace('content="#F5EFE4"','content="#F5EFE4"');
@@ -135,7 +116,6 @@ loader=loader.replace('<div id="fail"><div><b>All routes failed</b>every host un
 if(!loader.includes('getElementById("retry").addEventListener'))loader=loader.replace('  ladder();','  document.getElementById("retry").addEventListener("click", ladder);\n  ladder();');
 write('loader.html',loader);
 await import('./upgrade-workspaces.mjs?build='+Date.now());
-await import('./upgrade-wisps.mjs?build='+Date.now());
 await import('./upgrade-generation.mjs?build='+Date.now());
 
 await import('./upgrade-oranges.mjs?build='+Date.now());

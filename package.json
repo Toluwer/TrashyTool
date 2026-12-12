@@ -7,8 +7,7 @@
     "test:ui": "node scripts/verify.cjs",
     "test:harness": "node scripts/verify.cjs harness",
     "agent:host": "node scripts/agent-host.mjs",
-    "test:host": "node scripts/check-agent-host.mjs",
-    "audit:wisps": "node scripts/verify-wisps.cjs"
+    "test:host": "node scripts/check-agent-host.mjs"
   },
   "devDependencies": {
     "@mozilla/readability": "0.6.0",
