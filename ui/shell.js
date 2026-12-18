@@ -6,7 +6,7 @@
   const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
   const native=(props,cls)=>{const h=UI.createButton(props);h.element.className=cls||'';return h.element;};
   const icon=(props,cls)=>{const h=UI.createIconButton(props);h.element.className=cls||'';return h.element;};
-  const surface=(cls)=>{const h=UI.createSurface({variant:'standard',density:'flush'}),n=h.element;n.className=cls;n.style.removeProperty('padding');n.style.removeProperty('border-radius');return n;};
+  const surface=(cls)=>{const h=UI.createSurface({variant:'standard',density:'flush'}),n=h.element;n.className=cls;return n;};
   const routes=[
     ['start','choiceHome','Home','house',''],
     ['ai','choiceAI','AI assistant','sparkles','Start a conversation'],
@@ -25,44 +25,95 @@
     else if(route==='documents')actions.set(id,()=>window.showView('documents'));
   }
   const previousDock=by('dock');
-  const nav=node('nav','dock workspace-nav');nav.id='dock';nav.setAttribute('aria-label','Workspaces');
+  const groups=[routes.slice(0,1),routes.slice(1,4),routes.slice(4,6),routes.slice(6)].map((group,index)=>({
+    id:'group-'+index,items:group.map(([,id,label,glyph])=>({id,label,icon:glyph}))
+  }));
+  const navigation=UI.createNavigationBar(groups,{label:'Workspaces',selected:'choiceHome',onChange:id=>actions.get(id)?.()});
+  const nav=navigation.element;nav.id='dock';nav.className='dock workspace-nav';
+  const items=nav.querySelectorAll('[data-ui-navigation-item]');
+  routes.forEach(([,id,label],index)=>{
+    const button=items[index];button.id=id;button.classList.add('dock-item','nav-item');
+    button.setAttribute('title',label);
+    button.querySelector('[data-ui-navigation-label]').classList.add('dk-lab','nav-label');
+    button.querySelector('svg')?.parentElement.classList.add('nav-icon');
+  });
+  nav.querySelectorAll('[data-ui-navigation-group]').forEach(group=>group.classList.add('nav-group'));
   previousDock.replaceWith(nav);
-  const groups=[routes.slice(0,1),routes.slice(1,4),routes.slice(4,6),routes.slice(6)];
-  for(const group of groups){
-    const section=node('div','nav-group');
-    for(const [route,id,label,glyph] of group){
-      const b=native({label,icon:glyph,variant:'ghost',onClick:()=>actions.get(id)?.()},'dock-item nav-item');
-      b.id=id;b.title=label;b.setAttribute('aria-label',label);
-      b.firstElementChild.classList.add('nav-icon');b.lastElementChild.classList.add('dk-lab','nav-label');
-      section.append(b);
-    }
-    nav.append(section);
+  const app=UI.createRoot(document.body);
+  UI.applyTheme(app);
+  const frame=UI.createSurface({density:'flush'});
+  frame.setLayout({position:'fixed',top:0,right:0,bottom:0,left:0,display:'flex',flexDirection:'column',minWidth:0,overflow:'hidden'});
+  app.append(frame);
+  const bar=UI.createStack({direction:'horizontal',gap:12,align:'center',padding:12,wrap:true});
+  bar.element.id='workspaceSidebar';bar.element.className='workspace-sidebar';
+  const brand=UI.createText({text:'Webtool',variant:'heading'});
+  const compact=UI.createIconButton({label:'Compact navigation',icon:'panel-top',variant:'ghost'});
+  compact.element.className='nav-collapse';compact.element.setAttribute('aria-controls','dock');
+  navigation.setLayout({grow:1,minWidth:0});
+  bar.append(brand).append(navigation).append(compact);
+  frame.append(bar);
+  const workspace=by('workspace');
+  const content=UI.createBox({grow:1,minHeight:0,minWidth:0,width:'100%',overflow:'hidden'});
+
+  content.element.append(workspace);frame.append(content);
+  const header=document.querySelector('.app-header');
+  header.hidden=true;
+  const skip=document.querySelector('.skip-link');
+  if(skip){
+    const jump=UI.createButton({label:'Skip to workspace',variant:'ghost',onClick:()=>workspace.focus()});
+    skip.replaceWith(jump.element);
+    jump.setLayout({position:'fixed',top:0,left:0,zIndex:100});
+    jump.element.hidden=true;
+    jump.setLayout({display:'none'});
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Tab'&&document.activeElement===document.body){
+        jump.element.hidden=false;jump.setLayout({display:'inline-flex'});jump.element.focus();event.preventDefault();
+      }
+    });
+    jump.element.addEventListener('blur',()=>{jump.element.hidden=true;jump.setLayout({display:'none'});});
   }
-  const bar=surface('workspace-sidebar');bar.id='workspaceSidebar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Main navigation');
-  const brand=node('div','nav-brand');
-  const mark=node('span','nav-brand-mark');mark.innerHTML=WTIcon('brand');mark.setAttribute('aria-hidden','true');brand.append(mark,node('span','nav-brand-text','Webtool'));
-  const compact=icon({label:'Compact navigation',icon:'panel-top',variant:'ghost'},'nav-collapse');
-  compact.setAttribute('aria-controls','dock');
-  bar.append(brand,nav,compact);document.body.append(bar);
-  const mobile=matchMedia('(max-width:640px)');
+  const mobile=matchMedia('(max-width:760px)');
+  const narrow=matchMedia('(max-width:1250px)');
   let compactMode=false;
   try{compactMode=localStorage.getItem('wt-nav-compact')==='1';}catch{}
   function syncChrome(){
-    if(mobile.matches){if(nav.parentNode!==document.body)document.body.append(nav);}
-    else if(nav.parentNode!==bar)bar.insertBefore(nav,compact);
+    if(mobile.matches){
+      frame.setLayout({flexDirection:'column'});
+      frame.append(navigation);
+      navigation.setProps({mode:'bottom'});
+      navigation.setLayout({grow:0,width:'100%',overflowX:'auto',overflowY:null});
+      bar.element.hidden=true;
+      bar.setLayout({display:'none'});
+    }else{
+      bar.append(navigation).append(compact);
+      bar.element.hidden=false;
+      bar.setLayout({display:'flex'});
+      navigation.setProps({mode:compactMode?'rail':'bar'});
+      navigation.setLayout({width:null,overflowY:null});
+      if(compactMode){
+        frame.setLayout({flexDirection:'row'});
+        bar.setLayout({flexDirection:'column',flexWrap:'nowrap',width:64});
+        navigation.setLayout({grow:1,overflowY:'auto'});
+      }else{
+        frame.setLayout({flexDirection:'column'});
+        bar.setLayout({flexDirection:'row',width:'100%'});
+        navigation.setLayout({grow:1,overflowX:'auto'});
+      }
+    }
     document.body.classList.toggle('nav-collapsed',compactMode&&!mobile.matches);
-    compact.setAttribute('aria-expanded',String(!compactMode));
-    compact.setAttribute('aria-label',compactMode?'Show navigation labels':'Compact navigation');
-    compact.title=compact.getAttribute('aria-label');
+    compact.setProps({label:compactMode?'Show navigation labels':'Compact navigation'});
+    compact.element.setAttribute('aria-expanded',String(!compactMode));
   }
-  compact.addEventListener('click',()=>{compactMode=!compactMode;try{localStorage.setItem('wt-nav-compact',compactMode?'1':'0');}catch{}syncChrome();});
-  mobile.addEventListener('change',syncChrome);syncChrome();
+  compact.element.addEventListener('click',()=>{compactMode=!compactMode;try{localStorage.setItem('wt-nav-compact',compactMode?'1':'0');}catch{}syncChrome();});
+  mobile.addEventListener('change',syncChrome);narrow.addEventListener('change',syncChrome);syncChrome();
   const launch=by('toolGrid');
   for(const [route,id,label,glyph,description] of routes.slice(1)){
-    const b=native({label,icon:glyph,variant:'ghost',onClick:()=>by(id).click()},'tool-card home-app');
+    const launchButton=UI.createButton({label,icon:glyph,variant:'secondary',size:'large',onClick:()=>by(id).click()});
+    launchButton.setLayout({width:'100%',minHeight:72});
+    const b=launchButton.element;b.className='tool-card home-app';
     b.dataset.tool=id;b.setAttribute('aria-label',label);
     b.firstElementChild.classList.add('home-app-icon');b.lastElementChild.classList.add('home-app-name');
-    b.lastElementChild.append(node('span','home-app-description',description));
+    const detail=UI.createText({as:'p',text:description,variant:'caption',tone:'secondary'}).element;detail.className='home-app-description';b.lastElementChild.append(detail);
     launch.append(b);
   }
   const form=by('assistantForm'),prompt=by('assistantPrompt');
@@ -111,7 +162,7 @@
   window.WTChatView.mount();
   window.WTOffice.mount();
   function select(name){
-    document.body.dataset.view=name;by('workspaceName').textContent=routes.find(r=>r[0]===name)?.[2]||'Home';
+    document.body.dataset.view=name;navigation.setProps({selected:routes.find(r=>r[0]===name)?.[1]||'choiceHome'});by('workspaceName').textContent=routes.find(r=>r[0]===name)?.[2]||'Home';
     for(const [route,id] of routes){const b=by(id),active=route===name;b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
   }
   window.wtShellSync=name=>{select(name);const workspace=by('workspace');workspace.scrollTop=0;workspace.focus({preventScroll:true});};
@@ -128,3 +179,4 @@
   select('start');document.documentElement.removeAttribute('data-wt-boot');document.documentElement.setAttribute('data-wt-ready','');
   if(window.parent!==window)window.parent.postMessage({type:'wt-shell-ready'},'*');
 })();
+

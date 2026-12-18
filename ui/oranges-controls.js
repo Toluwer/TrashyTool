@@ -33,7 +33,6 @@
     const el=handle.element;
     for(const attr of old.attributes)el.setAttribute(attr.name,attr.value);
     while(old.firstChild)el.append(old.firstChild);
-    el.style.removeProperty('padding');el.style.removeProperty('border-radius');
     if(old.tagName==='SECTION')el.setAttribute('role','region');
     handles.push(handle);old.replaceWith(el);
   }

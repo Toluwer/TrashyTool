@@ -7,11 +7,11 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(path.join(root,p),'utf8').replace(/\r\n/g,'\n');
 const write=(p,text)=>writeGenerated(path.join(root,p),text.replace(/\r\n/g,'\n'));
 const loading=read('ui/loading.css');
-const cleanOranges=html=>html.replace(/<!-- oranges-(preview|controls|dynamic|browser|interface):start -->[\s\S]*?<!-- oranges-\1:end -->\s*/g,'').replace(/<style id="oranges-preview-style">[\s\S]*?<\/style>\s*/g,'');
+const cleanOranges=html=>html.replace(/<!-- oranges-(preview|controls|dynamic|browser|interface|layout):start -->[\s\S]*?<!-- oranges-\1:end -->\s*/g,'').replace(/<style id="oranges-preview-style">[\s\S]*?<\/style>\s*/g,'');
 let html=cleanOranges(read('WebTool.html'));
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
-const style='<style id="webtool-design">\n'+read('ui/webtool.css')+'\n'+read('ui/content-preview.css')+'\n'+read('ui/home.css')+'\n'+read('ui/navigation.css')+'\n'+read('ui/chat.css')+'\n'+read('ui/checker.css')+'\n'+read('ui/brookwood.css')+'\n</style>';
-html=html.replace(/<style(?: id="webtool-design")?>[\s\S]*?<\/style>/,style);
+const removeAppStyles=source=>source.replace(/<style id="(?:webtool-design|office-design|generation-design|oranges-interface-design|oranges-preview-style)">[\s\S]*?<\/style>\s*/g,'');
+html=removeAppStyles(html);
 html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#F5EFE4">');
 html=html.replace('<title>·</title>','<title>Webtool</title>');
 html=html.replace(/<script id="webtool-boot">[\s\S]*?<\/script>\s*/,'');
@@ -119,4 +119,6 @@ await import('./upgrade-workspaces.mjs?build='+Date.now());
 await import('./upgrade-generation.mjs?build='+Date.now());
 
 await import('./upgrade-oranges.mjs?build='+Date.now());
+await import('./check-oranges-source.mjs?build='+Date.now());
 console.log('Built Webtool with the Oranges frontend.');
+

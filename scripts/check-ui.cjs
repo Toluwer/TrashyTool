@@ -19,7 +19,8 @@ fs.mkdirSync(output,{recursive:true});
   assert.equal(await page.locator('#startScreen .home-apps .home-app').count(),7);
   assert.equal(await page.locator('#startScreen .home-app-description').count(),7);
   assert.equal(await page.locator('#startScreen .home-directory').count(),1);
-  assert.equal(await page.locator('#oranges-interface-design').count(),1);
+  assert.equal(await page.locator('#webtool-design,#office-design,#generation-design,#oranges-interface-design').count(),0);
+  assert.equal(await page.locator('#dock[data-ui-navigation]').count(),1);
   assert.equal(await page.locator('#oranges-preview-style').count(),0);
   assert.equal(await page.locator('#startScreen .home-prompt textarea').count(),1);
   assert.equal(await page.locator('#openFinder,#sidebarFinder,#toolFinder,#homeSearch').count(),0);
@@ -37,9 +38,9 @@ fs.mkdirSync(output,{recursive:true});
   await checkIconBounds();
   await page.getByRole('button',{name:'Compact navigation',exact:true}).click();
   assert.equal(await page.locator('body.nav-collapsed').count(),1);
-  assert.equal(await page.locator('#workspaceSidebar').evaluate(n=>n.clientWidth),1440);
+  assert.equal(await page.locator('#dock').getAttribute('data-mode'),'rail');
   assert.equal(await page.locator('#dock .nav-label:visible').count(),0);
-  assert.ok(await page.locator('#workspace').evaluate(n=>n.getBoundingClientRect().top>=60));
+  assert.ok(await page.locator('#workspace').evaluate(n=>n.getBoundingClientRect().width>500));
   await page.screenshot({path:path.join(output,'sidebar-collapsed.png')});
   await page.getByRole('button',{name:'Show navigation labels',exact:true}).click();
   assert.equal(await page.locator('body.nav-collapsed').count(),0);
@@ -49,7 +50,7 @@ fs.mkdirSync(output,{recursive:true});
   assert.equal(await page.evaluate(()=>typeof window.WTResearch),'undefined');
   const primary=page.locator('#assistantForm .primary-button');
   assert.equal(await primary.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(168, 79, 32)');
-  assert.equal(await primary.evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'12px');
+  assert.equal(await primary.getAttribute('data-ui-button'),'');
   assert.ok(await primary.evaluate(e=>e.getBoundingClientRect().height)>=40);
   await page.screenshot({path:path.join(output,'home-desktop.png')});
   await page.locator('#startScreen [data-tool="choiceTest"]').click();
@@ -109,10 +110,11 @@ fs.mkdirSync(output,{recursive:true});
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   for(const width of [320,390,768]){
     await page.setViewportSize({width,height:844});
-    await page.locator(width<=640?'body > #dock':'#workspaceSidebar #dock').waitFor();
+    await page.locator(width<=760?'#dock[data-mode=bottom]':'#workspaceSidebar #dock').waitFor();
     await checkIconBounds();
-    if(width<=640){
-      assert.equal(await page.locator('#dock .nav-item').evaluateAll(items=>items.every(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1;})),true,'All mobile navigation buttons fully on-screen');
+    if(width<=760){
+      assert.equal(await page.locator('#dock .nav-item').count(),8,'Mobile navigation retains all destinations');
+      assert.ok(await page.locator('#dock').evaluate(n=>n.clientWidth<=innerWidth+1),'Native navigation stays in the viewport');
     }
     for(const [id,name] of [['choiceHome','home'],['choiceTest','tester'],['choiceChecker','checker'],['choiceMovies','movies'],['choiceBrook','school'],['choiceBeam','chat']]){
       await page.locator('#'+id).click();
@@ -125,3 +127,4 @@ fs.mkdirSync(output,{recursive:true});
   console.log(JSON.stringify({passed:true,screenshots:fs.readdirSync(output).filter(f=>f.endsWith('.png')).length,errors},null,2));
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});
+

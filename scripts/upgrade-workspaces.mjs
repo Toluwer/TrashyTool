@@ -56,7 +56,5 @@ html=html.replace('/create_document|create_presentation/.test(name) ? 180000 : 1
 html=html.replace(/\/\^TOOL RESULT read_document:\//g,'/\x5eTOOL RESULT (read_document|research_read_source):/');
 html=html.replace('tc.name === "read_document" ? 60000 : 1400','/read_document|research_read_source/.test(tc.name) ? 60000 : tc.name === "research_search" ? 10000 : 4000').replace('j.tool === "read_document" ? 60000 : 1400','/read_document|research_read_source/.test(j.tool) ? 60000 : j.tool === "research_search" ? 10000 : 4000');
 
-const css=['ui/workspaces.css','ui/weather.css'].map(read).join('\n');
 html=html.replace(/<style id="office-design">[\s\S]*?<\/style>\s*/,'');
-html=html.replace('</head>','<style id="office-design">\n'+css+'\n</style>\n</head>');
 writeGenerated(p,html.replace(/\r\n/g,'\n'));
