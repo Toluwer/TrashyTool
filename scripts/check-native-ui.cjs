@@ -21,6 +21,9 @@ fs.mkdirSync(output,{recursive:true});
   assert.equal(await page.locator('.rail-brand,.nav-brand').count(),0);
   assert.equal(await page.evaluate(()=>typeof window.UI),'undefined');
   assert.equal(await page.locator('#dock .dock-item').count(),5);
+  assert.equal(await page.locator('.tool-card:visible').count(),0);
+  assert.equal(await page.locator('#container:visible,#testView:visible,#moviesView:visible').count(),0);
+  assert.equal(await page.locator('#assistantPrompt').getAttribute('rows'),'4');
   assert.equal(await page.locator('#dock [aria-current="page"]').count(),1);
   const screens=[['choiceHome','home','#startScreen'],['choiceAI','assistant','#aiWorkspace'],['choiceDocuments','documents','#documentsWorkspace'],['choiceBeam','chat','#beamView'],['choiceBrook','school','#brookView']];
   for(const width of [1440,768,390,320]){

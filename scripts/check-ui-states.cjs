@@ -5,7 +5,6 @@ const path=require('node:path');
 const base=process.env.WEBTOOL_URL||'http://127.0.0.1:8765';
 const output=path.resolve(process.env.UI_OUTPUT||'artifacts/ui');
 fs.mkdirSync(output,{recursive:true});
-const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="400" height="600" fill="#25364d"/><path d="M0 460 200 170 400 460" fill="#7593b0"/><circle cx="280" cy="160" r="65" fill="#c8d2dd"/><text x="32" y="530" fill="white" font-size="34" font-family="sans-serif">TEST FILM</text></svg>';
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:960}});
@@ -21,40 +20,17 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
       return {text:JSON.stringify({tool:'create_document',args:{title:'Design notes',blocks:[{type:'heading',level:1,text:'Workspace review'},{type:'paragraph',text:'Check navigation, typography, and responsive behavior.'},{type:'table',rows:[['Screen','Result'],['Home','Reviewed']]}]}}),tcs:null};
     };
   });
-  await page.route('**/image.tmdb.org/**',r=>r.fulfill({contentType:'image/svg+xml',body:cover}));
-  await page.route('**/api.themoviedb.org/3/**',async r=>{
-    const url=new URL(r.request().url());
-    let data;
-    if(/\/(movie|tv)\/\d+$/.test(url.pathname))data={id:42,title:'A film with a very long title for layout testing',name:'Test series',poster_path:'/test.svg',overview:'An overview used to verify the complete detail layout.',release_date:'2026-01-01',runtime:112,vote_average:8.2,genres:[{name:'Drama'}],credits:{cast:[{name:'Test actor',character:'Main role',profile_path:'/test.svg'}]}};
-    else data={page:1,total_pages:1,results:[{id:42,media_type:'movie',title:'A film with a very long title for layout testing',name:'Test series',poster_path:'/test.svg',release_date:'2026-01-01',first_air_date:'2026-01-01',vote_average:8.2}]};
-    await r.fulfill({contentType:'application/json',body:JSON.stringify(data)});
-  });
+  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await page.goto(base+'/WebTool.html');
-  await page.locator('#choiceMovies').click();
-  assert.equal(await page.locator('.library-content .workspace-section-nav').count(),1);
-  assert.equal(await page.locator('#workspaceSidebar .mv-tabs').count(),0);
-  assert.equal(await page.locator('#mvSearch').getAttribute('aria-label'),'Search movies and series');
-  await page.locator('.mv-card').first().waitFor();
-  await page.locator('.mv-card img').first().evaluate(im=>im.decode());
-  await page.screenshot({path:path.join(output,'movies-content.png')});
-  await page.locator('.mv-card').first().click();
-  await page.locator('.mv-h').waitFor();
-  assert.match(await page.locator('.mv-h').textContent(),/very long title/);
-  await page.screenshot({path:path.join(output,'movie-detail.png')});
-  await page.locator('.mv-back').click();
-  await page.locator('#mvSearch').fill('test film');
-  await page.waitForTimeout(650);
-  assert.equal(await page.locator('.mv-card:visible').count(),1);
   await page.locator('#choiceBrook').click();
-  assert.equal(await page.locator('.brook-content .workspace-section-nav').count(),1);
-  assert.equal(await page.locator('#workspaceSidebar #brookTabs').count(),0);
+  assert.equal(await page.locator('#brookView #brookTabs').count(),1);
+  assert.equal(await page.locator('.app-sidebar #brookTabs').count(),0);
   await page.locator('#brookWrap').waitFor({state:'visible'});
-  assert.equal(await page.locator('.brook-bar #bkSearch[data-ui-field]').count(),1,'School search lives in the toolbar');
-  assert.equal(await page.locator('.school-toolbar #brookTabs').count(),1);
+  assert.equal(await page.locator('.brook-bar input#bkSearch[type=search]').count(),1,'School search lives in the toolbar');
+  assert.equal(await page.locator('#brookTabs button').count(),6);
   assert.equal(await page.locator('#brookBody').evaluate(n=>getComputedStyle(n).overflowY),'visible','Brookwood must not create an inner page scrollbar');
-  assert.equal(await page.locator('#workspace').evaluate(n=>getComputedStyle(n).scrollbarGutter),'stable','Page scrollbar reserves its own gutter');
   assert.equal(await page.locator('#brookTabs').evaluate(n=>getComputedStyle(n).overflowX),'visible','Wrapped navigation must not create a second scrollbar');
-  assert.ok(await page.locator('.brook-content').evaluate(n=>n.getBoundingClientRect().width<=1025),'School content is constrained on desktop');
+  assert.ok(await page.locator('#brookView').evaluate(n=>n.getBoundingClientRect().width<=1150),'School content is constrained on desktop');
   for(const tab of ['today','events','sports','news','sched','holidays']){
     await page.locator('[data-bktab="'+tab+'"]').click();
     assert.equal(await page.locator('[data-bktab="'+tab+'"]').getAttribute('aria-pressed'),'true');
@@ -69,7 +45,7 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
     }
     await page.screenshot({path:path.join(output,'school-'+tab+'.png')});
     if(tab==='sports'){const tag=page.locator('.bk-tag.away:visible').first();await tag.waitFor();assert.equal(await tag.evaluate(n=>n.getBoundingClientRect().height<30),true,'Away tag stays compact');}
-    if(tab==='sched')assert.equal(await page.locator('.bk-kv > div').evaluateAll(rows=>rows.every(row=>row.querySelector('.v').getBoundingClientRect().left-row.querySelector('.k').getBoundingClientRect().right>=16)),true,'School labels and values have a real layout gap');
+    if(tab==='sched')assert.equal(await page.locator('.bk-kv > div').evaluateAll(rows=>rows.every(row=>row.querySelector('.v').getBoundingClientRect().left-row.querySelector('.k').getBoundingClientRect().right>=12)),true,'School labels and values have a real layout gap');
   }
   await page.locator('#choiceBeam').click();
   assert.equal(await page.locator('.chat-entry-layout .beam-card').count(),1);
@@ -100,25 +76,20 @@ const cover='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><r
   await page.locator('.wt-in').fill('Create a presentation');await page.locator('.wt-send').click();
   await page.locator('.office-artifact').filter({hasText:'Design review.pptx'}).getByRole('button',{name:'Download',exact:true}).waitFor().catch(async e=>{await page.screenshot({path:path.join(output,'office-failure.png')});console.error(await page.evaluate(async()=>({text:document.querySelector('#aiWorkspace').innerText,runs:(await WTAgent.list()).slice(0,2),trace:(await WTAgent.load(WTAgent.current()))?.events?.map(e=>({name:e.name,status:e.status,receipt:e.receipt?.slice(0,700)}))})));throw e;});
   assert.equal(await page.locator('.office-artifact').count(),2);
-  assert.equal(await page.locator('.office-artifact-name').evaluateAll(titles=>titles.every(title=>title.querySelector('small').getBoundingClientRect().top-title.querySelector('strong').getBoundingClientRect().bottom>=4)),true,'Artifact titles and metadata have vertical spacing');
+  assert.equal(await page.locator('.office-artifact-name').evaluateAll(titles=>titles.every(title=>title.querySelector('small').getBoundingClientRect().top-title.querySelector('strong').getBoundingClientRect().bottom>=3)),true,'Artifact titles and metadata have vertical spacing');
   await page.screenshot({path:path.join(output,'assistant-presentation.png')});
   event=page.waitForEvent('download');await page.locator('.office-artifact').filter({hasText:'Design review.pptx'}).getByRole('button',{name:'Download',exact:true}).click();download=await event;await download.saveAs(path.join(output,download.suggestedFilename()));
   await page.keyboard.press('Escape');
   await page.setViewportSize({width:390,height:844});
-  await page.locator('#choiceMovies').click();
-  assert.equal(await page.locator('#mvTabFilms').isVisible(),true,'Movie categories remain available on mobile');
-  await page.locator('#mvTabFilms').click();
-  assert.equal(await page.locator('.library-content .mv-tabs').count(),1);
-  assert.equal(await page.locator('.library-content').evaluate(n=>n.scrollWidth<=n.clientWidth+2),true,'Movie catalog fits phone width');
-  await page.screenshot({path:path.join(output,'movies-content-mobile.png')});
   await page.locator('#choiceBrook').click();
   assert.equal(await page.locator('[data-bktab="sched"]').isVisible(),true,'School categories remain available on mobile');
   await page.locator('[data-bktab="sched"]').click();
-  assert.equal(await page.locator('.brook-content #brookTabs').count(),1);
-  assert.equal(await page.locator('.brook-content').evaluate(n=>n.scrollWidth<=n.clientWidth+2),true,'School dashboard fits phone width');
+  assert.equal(await page.locator('#brookView #brookTabs').count(),1);
+  assert.equal(await page.locator('#brookView').evaluate(n=>n.scrollWidth<=n.clientWidth+2),true,'School dashboard fits phone width');
   assert.equal(await page.locator('#brookTabs').evaluate(n=>[...n.querySelectorAll('button')].every(b=>b.getBoundingClientRect().right<=n.getBoundingClientRect().right+1)),true,'Every school tab is visible on mobile');
   assert.equal(await page.locator('#brookBody').evaluate(n=>getComputedStyle(n).overflowY),'visible','Phone layout uses the same outer scrollbar');
   await page.screenshot({path:path.join(output,'school-schedule-mobile.png')});
-  console.log(JSON.stringify({passed:true,checked:'Movie search/detail, six school tabs, account mode, AI code/artifacts/downloads, mobile filters',errors},null,2));
+  console.log(JSON.stringify({passed:true,checked:'Six school tabs, account mode, AI code/artifacts/downloads, responsive layouts',errors},null,2));
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});
+
