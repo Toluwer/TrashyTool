@@ -2,7 +2,7 @@
     if (!e.i) return;
     var bar=el("div","bm-acts chat-message-actions");
     function action(icon,label,handler){
-      var b=UI.createIconButton({label:label,icon:({thumb:"thumbs-up",reply:"reply",more:"ellipsis"})[icon],variant:"ghost",size:"small"}).element;b.className="chat-icon-button";b.title=label;
+      var b=WTView.button({iconOnly:true,label:label,icon:({thumb:"thumbs-up",reply:"reply",more:"ellipsis"})[icon],variant:"ghost",size:"small"});b.className="chat-icon-button";b.title=label;
       b.addEventListener("click",function(ev){ev.stopPropagation();handler();});bar.appendChild(b);
     }
     action("thumb","React",function(){reactOwn(e.i,"👍");});
@@ -51,3 +51,4 @@
     if(!mine&&mentionsMe(e.x||""))row.classList.add("ment");
     V.log.appendChild(row);
   }
+

@@ -1,11 +1,12 @@
-<section id="startScreen" class="welcome home-workspace" aria-labelledby="homeTitle">
+<section id="startScreen" class="home-workspace" aria-labelledby="homeTitle">
   <div class="home-launchpad">
-    <div class="home-heading"><h1 id="homeTitle">Webtool</h1></div>
-    <form id="assistantForm" class="home-prompt" aria-label="Start a task with AI">
-      <textarea id="assistantPrompt" rows="1" placeholder="Ask anything" aria-label="Message for Webtool AI"></textarea>
-      <div class="home-prompt-actions"><button class="primary-button home-prompt-submit" type="submit" aria-label="Continue to AI">Continue</button></div>
+    <h1 id="homeTitle">Start a task</h1>
+    <form id="assistantForm" aria-label="Start a conversation">
+      <label for="assistantPrompt">Message</label>
+      <textarea id="assistantPrompt" rows="4" placeholder="What would you like to work on?"></textarea>
+      <div class="home-prompt-actions"><button class="primary-button" type="submit">Continue</button></div>
     </form>
-    <nav class="home-directory" aria-label="Workspaces"><div class="home-apps" id="toolGrid"></div></nav>
+    <nav id="toolGrid" hidden aria-hidden="true"></nav>
     <div id="startStats" hidden></div>
   </div>
 </section>

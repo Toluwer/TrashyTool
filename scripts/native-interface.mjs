@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import {writeGenerated} from './write-generated.mjs';
+const root=new URL('../',import.meta.url);
+const read=p=>fs.readFileSync(new URL(p,root),'utf8');
+const target=new URL('WebTool.html',root);
+let html=read('WebTool.html');
+html=html.replace(/<!-- native-interface:start -->[\s\S]*?<!-- native-interface:end -->\s*/g,'');
+html=html.replace(/<!-- oranges-(?:preview|controls|dynamic|browser|interface|layout):start -->[\s\S]*?<!-- oranges-(?:preview|controls|dynamic|browser|interface|layout):end -->\s*/g,'');
+html=html.replace(/<style id="(?:webtool-design|office-design|generation-design|oranges-interface-design|oranges-preview-style)">[\s\S]*?<\/style>\s*/g,'');
+html=html.replace(/<a\b[^>]*\bclass="rail-brand"[^>]*>[\s\S]*?<\/a>\s*/g,'');
+html=html.replace(/<header class="app-header">[\s\S]*?<\/header>/,'<header class="app-header visually-hidden"><span id="workspaceName">Home</span></header>');
+html=html.replace(/(<(?:div|section)\b[^>]*\bid="(?:container|testView|moviesView)"[^>]*)(>)/g,(tag,opening,end)=>opening+' hidden inert'+end).replace(/\bhidden inert hidden inert\b/g,'hidden inert');
+html=html.replace(/(<meta name="theme-color" content=")[^"]*(")/g,'$1#F8F8F6$2');
+if(!html.includes('if (!["start","ai","documents","beam","brook"].includes(name)) name="start";'))html=html.replace('  function showView(name) {','  function showView(name) {\n    if (!["start","ai","documents","beam","brook"].includes(name)) name="start";');
+const css=read('ui/interface.css');
+const js=read('ui/view.js').replace(/<\/script/gi,'<\\/script');
+html=html.replace('</head>',()=>`<!-- native-interface:start -->\n<style>\n${css}\n</style>\n<script>\n${js}\n</script>\n<!-- native-interface:end -->\n</head>`);
+writeGenerated(target,html);

@@ -1,7 +1,6 @@
   var bkMonth = null, bkSelectedDay = "";
   function bkLink(label, tab) {
-    var handle = window.UI && window.UI.createButton({label:label,variant:"ghost",size:"small"});
-    var b = handle ? handle.element : el("button", null, label);
+    var b = WTView.button({label:label,variant:"ghost"});
     b.classList.add("bk-text-action");
     b.type = "button";
     b.addEventListener("click", function () { showTab(tab); $("workspace").scrollTop = 0; });
@@ -157,3 +156,4 @@
       results.appendChild(b);
     });
   }
+

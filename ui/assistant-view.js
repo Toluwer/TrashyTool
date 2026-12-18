@@ -1,28 +1,26 @@
-  var aiSendControl;
   function aiBuild() {
     aiFab=el('span'); aiFab.hidden=true;
     aiBack=el('span'); aiBack.hidden=true;
     aiPanel=el('section','ai-workspace');aiPanel.id='aiWorkspace';aiPanel.hidden=true;
     aiPanel.setAttribute('role','region');aiPanel.setAttribute('aria-label','Webtool AI assistant');
     function button(label,cls,action,icon,variant='ghost'){
-      var control=UI.createButton({label,variant,...(icon?{icon}:{}),onClick:action});
-      control.element.className=cls;return control.element;
+      var control=WTView.button({label,variant,...(icon?{icon}:{}),onClick:action});
+      control.className=cls;return control;
     }
     var head=el('header','wt-head'),hl=el('div','wt-hleft'),ht=el('div','wt-ht');
     ht.append(el('span','wt-hname','AI assistant'));
     aiStatEl=el('span','wt-hstat','');ht.append(aiStatEl);hl.append(ht);
-    var back=UI.createIconButton({label:'All tools',icon:'house',variant:'ghost',onClick:aiClose}).element;back.className='wt-x';
-    head.append(hl,back);aiPanel.append(head);
+    head.append(hl);aiPanel.append(head);
     aiLogEl=el('div','wt-log');aiLogEl.setAttribute('role','log');aiPanel.append(aiLogEl);
     aiWorkEl=el('div','wt-work');aiWorkEl.hidden=true;
-    aiWorkEl.append(UI.createSpinner({label:'',size:'small'}).element);
+    var activity=WTView.node('span');activity.className='activity-spinner';activity.setAttribute('aria-hidden','true');aiWorkEl.append(activity);
     aiWorkTx=el('span','wt-wtx','Working');aiWorkEl.append(aiWorkTx);aiPanel.append(aiWorkEl);
     var inrow=el('div','wt-inrow');
-    aiIn=UI.createTextarea({label:'Message',placeholder:'Ask anything',rows:2,resize:'none'}).element;aiIn.className='wt-in';
+    aiIn=WTView.field({label:'Message',placeholder:'Ask anything',rows:2,resize:'none'});aiIn.className='wt-in';
     aiIn.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiPanelSend();}});
     aiIn.addEventListener('input',aiAutoSize);
-    aiSendControl=UI.createIconButton({label:'Send message',icon:'arrow-up',variant:'primary',onClick:()=>aiPanelSend()});
-    aiSendB=aiSendControl.element;aiSendB.className='t-btn wt-send';
+    aiSendB=WTView.button({iconOnly:true,label:'Send message',icon:'arrow-up',variant:'primary',onClick:()=>aiPanelSend()});
+    aiSendB.className='t-btn wt-send';
     inrow.append(aiIn,aiSendB);aiPanel.append(inrow);cmAttach(aiIn);
     var foot=el('div','wt-foot');
     foot.append(button('New chat','wt-fbtn',function(){aiHist=[];aiHistSave();aiLogEl.textContent='';aiGreeted=true;aiBubble('a','New chat. What do you need?',0);},'plus'));
@@ -38,3 +36,4 @@
       aiClose();
     });
   }
+

@@ -6,13 +6,13 @@ import path from 'node:path';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(path.join(root,p),'utf8').replace(/\r\n/g,'\n');
 const write=(p,text)=>writeGenerated(path.join(root,p),text.replace(/\r\n/g,'\n'));
-const loading=read('ui/loading.css');
-const cleanOranges=html=>html.replace(/<!-- oranges-(preview|controls|dynamic|browser|interface|layout):start -->[\s\S]*?<!-- oranges-\1:end -->\s*/g,'').replace(/<style id="oranges-preview-style">[\s\S]*?<\/style>\s*/g,'');
-let html=cleanOranges(read('WebTool.html'));
+const cleanObsoleteUI=html=>html.replace(/<!-- oranges-(preview|controls|dynamic|browser|interface|layout):start -->[\s\S]*?<!-- oranges-\1:end -->\s*/g,'').replace(/<style id="oranges-preview-style">[\s\S]*?<\/style>\s*/g,'');
+let html=cleanObsoleteUI(read('WebTool.html'));
+html=html.replace(/<!-- native-interface:start -->[\s\S]*?<!-- native-interface:end -->\s*/g,'');
 html=html.replace(/<!-- generation-engine:start -->[\s\S]*?<!-- generation-engine:end -->\s*/,'');
 const removeAppStyles=source=>source.replace(/<style id="(?:webtool-design|office-design|generation-design|oranges-interface-design|oranges-preview-style)">[\s\S]*?<\/style>\s*/g,'');
 html=removeAppStyles(html);
-html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#F5EFE4">');
+html=html.replace(/<meta name="theme-color" content="[^"]*">/,'<meta name="theme-color" content="#F8F8F6">');
 html=html.replace('<title>·</title>','<title>Webtool</title>');
 html=html.replace(/<script id="webtool-boot">[\s\S]*?<\/script>\s*/,'');
 html=html.replace('</title>','</title>\n<script id="webtool-boot">document.documentElement.setAttribute("data-wt-boot","");document.addEventListener("DOMContentLoaded",function(){document.documentElement.removeAttribute("data-wt-boot");},{once:true});</script>');
@@ -109,16 +109,8 @@ html=html.replace(/<button\b[^>]*\bid="choiceGust"[^>]*>[\s\S]*?<\/button>\s*/g,
 html=html.replace(/\/\* v65: GUST browser tile\.[\s\S]*?(?=  function initStart\(\) \{)/,'');
 html=html.replace(/^[ \t]*\$\("choiceGust"\)\.addEventListener\("click", gustOpen\);\r?\n/gm,'');
 write('WebTool.html',html);
-let loader=read('loader.html');
-loader=loader.replace(/<style>[\s\S]*?<\/style>/,'<style>\n'+loading+'\n#frame{display:block;visibility:hidden;background:#F5EFE4}#frame[data-ready]{visibility:visible}\nhtml,body{background:#F5EFE4}\n</style>').replace('<title>·</title>','<title>Webtool</title>').replace(/<link[^>]+fonts\.(?:googleapis|gstatic)[^>]+>\n?/g,'');
-loader=loader.replace('content="#F5EFE4"','content="#F5EFE4"');
-loader=loader.replace('<div id="fail"><div><b>All routes failed</b>every host unreachable</div></div>','<div id="fail"><div><b>Unable to load Webtool</b><span>The available hosts could not be reached. Check your connection, then try again.</span><br><button id="retry" type="button">Try again</button></div></div>');
-if(!loader.includes('getElementById("retry").addEventListener'))loader=loader.replace('  ladder();','  document.getElementById("retry").addEventListener("click", ladder);\n  ladder();');
-write('loader.html',loader);
 await import('./upgrade-workspaces.mjs?build='+Date.now());
 await import('./upgrade-generation.mjs?build='+Date.now());
-
-await import('./upgrade-oranges.mjs?build='+Date.now());
-await import('./check-oranges-source.mjs?build='+Date.now());
-console.log('Built Webtool with the Oranges frontend.');
-
+await import('./native-interface.mjs?build='+Date.now());
+await import('./check-native-source.mjs?build='+Date.now());
+console.log('Built native workspace interface.');

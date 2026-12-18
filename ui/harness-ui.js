@@ -2,7 +2,7 @@
   'use strict';
   const n = (tag, cls, text) => Object.assign(document.createElement(tag), {className: cls || '', ...(text == null ? {} : {textContent: text})});
   let options, planBox, status, projectButton, refreshVersion = 0;
-  function button(text, fn, cls = 'office-button') { const b = UI.createButton({label:text,variant:'ghost'}).element; b.className=cls; b.onclick = () => Promise.resolve().then(fn).catch(e => message(e.message)); return b; }
+  function button(text, fn, cls = 'office-button') { const b = WTView.button({label:text,variant:'ghost'}); b.className=cls; b.onclick = () => Promise.resolve().then(fn).catch(e => message(e.message)); return b; }
   function message(text) { const p = n('p', 'harness-error', text); (document.querySelector('.harness-dialog') || options.panel).append(p); setTimeout(() => p.remove(), 9000); }
   function download(blob, filename) { const url = URL.createObjectURL(blob), a = n('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 20000); }
   function dialog(title) { document.querySelector('.harness-dialog')?.close(); const d = n('dialog', 'harness-dialog'), head = n('header'); d.setAttribute('aria-label',title); head.append(n('h2', '', title), button('Close', () => d.close())); d.append(head); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); return d; }
@@ -75,3 +75,4 @@
   addEventListener('wt:run',()=>refresh().catch(()=>{}));addEventListener('wt:run-idle',()=>refresh().catch(()=>{}));addEventListener('wt:workspace',()=>refresh().catch(()=>{}));addEventListener('wt:conversations',()=>refresh().catch(()=>{}));
   window.WTHarnessUI={mount,plan,card,files,runs,newChat,switchChat,approve};
 })();
+
